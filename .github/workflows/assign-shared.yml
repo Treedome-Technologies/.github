@@ -1,13 +1,16 @@
-# Reusable workflow: assigns the owner to every new pull request (no AI).
+# Reusable workflow: assigns the owner to every new pull request and requests
+# his review (no AI).
 #
 # Each Treedome repo calls this from a small `on: pull_request_target` file
 # (`.github/workflows/assign.yml`). That trigger runs from the base branch,
 # so contributors can't change what runs here. Rules for this file:
 #   - never check out or run pull request code, and use no secrets: only
-#     GITHUB_TOKEN, limited to assigning;
+#     GITHUB_TOKEN, limited to assigning and review requests;
 #   - values from the pull request reach the shell only through env.
-# Review requests come from each repo's CODEOWNERS. Dependabot's pull
-# requests are skipped: dependabot.yml assigns the owner to them.
+# GitHub can't request a review from a pull request's own author, so the
+# owner's own pull requests get the assignment only. CODEOWNERS requests his
+# review too. Dependabot's pull requests are skipped: dependabot.yml assigns
+# him, and CODEOWNERS requests his review.
 name: assign
 
 on:
@@ -28,12 +31,15 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number }}
+      AUTHOR: ${{ github.event.pull_request.user.login }}
       OWNER_LOGIN: nathanzm
     steps:
-      - name: Assign the owner unless someone is assigned already
+      - name: Assign the owner and request his review
         run: |
           set -euo pipefail
           [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::unexpected pull request number"; exit 1; }
-          if [[ "$(gh api "repos/$REPO/issues/$PR" --jq '.assignees | length')" == 0 ]]; then
-            gh api -X POST "repos/$REPO/issues/$PR/assignees" -f "assignees[]=$OWNER_LOGIN" --silent
+          # Adds him next to anyone already assigned; replaces no one.
+          gh api -X POST "repos/$REPO/issues/$PR/assignees" -f "assignees[]=$OWNER_LOGIN" --silent
+          if [[ "$AUTHOR" != "$OWNER_LOGIN" ]]; then
+            gh api -X POST "repos/$REPO/pulls/$PR/requested_reviewers" -f "reviewers[]=$OWNER_LOGIN" --silent
           fi
