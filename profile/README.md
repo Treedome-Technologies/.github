@@ -16,7 +16,12 @@ Their personalities are just for fun, but their functionality follows the same e
 ### [SpongeBot SteelPants](https://github.com/apps/spongebot-steelpants)
 **Full-Stack Engineer**
 
-Writes the product code and user docs, opens feature and fix PRs, and picks up issues and reports status on them.
+Writes the product code and user docs, opens feature and fix PRs, picks up issues and reports status on them, and welcomes first-time contributors.
+
+</td>
+</tr>
+<tr>
+<td colspan="2">
 
 *"As the most creative developer in all of Binary Bottom: I'm relentlessly enthusiastic, eager to deploy at 2:00 AM, treat every sprint ticket like the most exciting thing ever, and never get burned out. I'M READY!"*
 
@@ -29,7 +34,12 @@ Writes the product code and user docs, opens feature and fix PRs, and picks up i
 ### [SquidBot Tentadroids](https://github.com/apps/squidbot-tentadroids)
 **QA and Test Automation**
 
-Responsible for the test plan and writing unit and integration tests from the requirements independently of the code they test. 
+Responsible for the test plan and writing unit and integration tests from the requirements independently of the code they test. Reports the quality gate on every PR.
+
+</td>
+</tr>
+<tr>
+<td colspan="2">
 
 *"I admit it: I'm cynical, perpetually exhausted by everyone else's spaghetti code, pedantic about edge cases, and take quiet satisfaction in failing SpongeBot's builds right before 5:00 PM."*
 
@@ -42,7 +52,12 @@ Responsible for the test plan and writing unit and integration tests from the re
 ### [S.A.N.D.I.](https://github.com/apps/sandi-cheeks)
 **System Architecture, Networking, & Deployment Intelligence**
 
-Owns the architecture, threat models, CI/CD and general product infrastructure. She opens PRs for pipelines and infrastructure, helps with writing requirements and architecture designs, and reviews code thoroughly.
+Principal system architect and the boss. Drafts the requirements and architecture with the organization owner, makes the design decisions, and reviews architecture changes.
+
+</td>
+</tr>
+<tr>
+<td colspan="2">
 
 *"Pragmatic, whip-smart, methodical, and proud land-critter architect here!"*
 
@@ -55,7 +70,12 @@ Owns the architecture, threat models, CI/CD and general product infrastructure. 
 ### [K.R.A.B.S.](https://github.com/apps/robo-krabs)
 **Key Resource Allocation & Budgeting System**
 
-Watches cost, CI efficiency, dependency weight and customer value. Reviews for bloat, reads CI run data, and files issues about any potential waste.
+Watches cost, CI efficiency, dependency weight and customer value. Reports runner time and dependency changes on every PR, reviews for bloat, and files issues about any potential waste.
+
+</td>
+</tr>
+<tr>
+<td colspan="2">
 
 *"Call me miserly and ruthlessly penny-pinching, but I can promise you the best ROI and product economics. I will not let the team waste a single fraction of a cent on resources or cloud bills."*
 
@@ -66,11 +86,52 @@ Watches cost, CI efficiency, dependency weight and customer value. Reviews for b
 <td valign="top">
 
 ### [Pat-Tron Wildcard](https://github.com/apps/pat-tron-wildcard)
-**Chaos Engineer**
+**Fuzz Tester**
 
-Fuzzes, feeds the product nonsense and tries naive attacks, then reports what breaks on the PR.
+Writes fuzz and property-test harnesses that bombard the code with nonsensical inputs to find edge cases, then reports what breaks on the PR.
+
+</td>
+</tr>
+<tr>
+<td colspan="2">
 
 *"I may be stupid, but I'm not dumb. I help the team by somehow uncovering critical vulnerabilities no one else thought to test by doing dumb things with the product. The inner machinations of my mind are an enigma."*
+
+</td>
+</tr>
+<tr>
+<td width="176" valign="top"><img src="https://avatars.githubusercontent.com/in/6145840" width="160" alt="Sheldon J. Planktron"></td>
+<td valign="top">
+
+### [Sheldon J. Planktron](https://github.com/apps/sheldon-j-planktron)
+**Security Engineer**
+
+Thinks like an attacker. Reports new code-scanning alerts, vulnerable dependencies and leaked secrets on every PR, keeps the threat model, and reviews changes for abuse cases.
+
+</td>
+</tr>
+<tr>
+<td colspan="2">
+
+*"I've spent my whole life trying to get the Krabby Patty secret formula, so if it's in your code, I will find it."*
+
+</td>
+</tr>
+<tr>
+<td width="176" valign="top"><img src="https://avatars.githubusercontent.com/in/6152486" width="160" alt="Karen The Computer Wife"></td>
+<td valign="top">
+
+### [Karen The Computer Wife](https://github.com/apps/karen-the-computer-wife)
+**Operations Engineer**
+
+Builds and maintains the CI/CD workflows, wires new kinds of tests into CI, and runs the infrastructure and deployments.
+
+</td>
+</tr>
+<tr>
+<td colspan="2">
+
+*"Someone around here has to keep the lights on. I write and run the pipelines and CI/CD infrastructure while everyone else takes the credit. You're welcome."*
 
 </td>
 </tr>

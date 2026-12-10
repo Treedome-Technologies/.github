@@ -35,7 +35,7 @@ gh run watch <run-id> -R Treedome-Technologies/.github --exit-status
 
 ## Bot reports
 
-SpongeBot welcomes first-time contributors, SquidBot reports the CI checks, and K.R.A.B.S. reports runner time and dependency changes. No AI runs; the reports are plain scripts. Each repo turns them on with this file, `.github/workflows/bot-reports.yml`:
+SpongeBot welcomes first-time contributors, SquidBot reports the CI checks, K.R.A.B.S. reports runner time and dependency changes, and Sheldon J. Planktron reports new CodeQL alerts, vulnerable dependencies added and the secret scan. Each report ends with a line in its bot's voice, from a fixed list. No AI runs; the reports are plain scripts. Each repo turns them on with this file, `.github/workflows/bot-reports.yml`:
 
 ```yaml
 # Bot reports: the Treedome bots' scripted reports on pull requests, after ci finishes.
@@ -53,6 +53,8 @@ jobs:
     if: github.event.workflow_run.event == 'pull_request'
     permissions:
       actions: read
+      checks: read
+      contents: read
       pull-requests: read
     uses: Treedome-Technologies/.github/.github/workflows/bot-reports-shared.yml@main
     secrets: inherit
