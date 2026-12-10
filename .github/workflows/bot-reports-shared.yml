@@ -130,8 +130,8 @@ jobs:
         if: steps.gather.outputs.pr != ''
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
-          client-id: ${{ vars.SQUIDBOT_TENTADROIDS_CLIENT_ID }}
-          private-key: ${{ secrets.SQUIDBOT_TENTADROIDS_PRIVATE_KEY }}
+          client-id: ${{ vars.SQUIDBOT_CLIENT_ID }}
+          private-key: ${{ secrets.SQUIDBOT_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-pull-requests: write
@@ -154,8 +154,8 @@ jobs:
         if: steps.gather.outputs.first_time == 'true'
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
-          client-id: ${{ vars.SPONGEBOT_STEELPANTS_CLIENT_ID }}
-          private-key: ${{ secrets.SPONGEBOT_STEELPANTS_PRIVATE_KEY }}
+          client-id: ${{ vars.SPONGEBOT_CLIENT_ID }}
+          private-key: ${{ secrets.SPONGEBOT_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-pull-requests: write

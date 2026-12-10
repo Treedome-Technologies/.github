@@ -19,6 +19,8 @@ on:
           - sandi-cheeks
           - robo-krabs
           - pat-tron-wildcard
+          - sheldon-j-planktron
+          - karen-the-computer-wife
       action:
         description: What the bot does
         type: choice
@@ -110,17 +112,21 @@ jobs:
           # Secrets are named statically: a computed name (secrets[...]) makes GitHub
           # pass every secret the repo can see to the runner.
           client-id: >-
-            ${{ inputs.bot == 'spongebot-steelpants' && vars.SPONGEBOT_STEELPANTS_CLIENT_ID
-            || inputs.bot == 'squidbot-tentadroids' && vars.SQUIDBOT_TENTADROIDS_CLIENT_ID
+            ${{ inputs.bot == 'spongebot-steelpants' && vars.SPONGEBOT_CLIENT_ID
+            || inputs.bot == 'squidbot-tentadroids' && vars.SQUIDBOT_CLIENT_ID
             || inputs.bot == 'sandi-cheeks' && vars.SANDI_CLIENT_ID
             || inputs.bot == 'robo-krabs' && vars.KRABS_CLIENT_ID
-            || inputs.bot == 'pat-tron-wildcard' && vars.PATTRON_WILDCARD_CLIENT_ID || '' }}
+            || inputs.bot == 'pat-tron-wildcard' && vars.PATTRON_CLIENT_ID
+            || inputs.bot == 'sheldon-j-planktron' && vars.SHELDON_CLIENT_ID
+            || inputs.bot == 'karen-the-computer-wife' && vars.KAREN_CLIENT_ID || '' }}
           private-key: >-
-            ${{ inputs.bot == 'spongebot-steelpants' && secrets.SPONGEBOT_STEELPANTS_PRIVATE_KEY
-            || inputs.bot == 'squidbot-tentadroids' && secrets.SQUIDBOT_TENTADROIDS_PRIVATE_KEY
+            ${{ inputs.bot == 'spongebot-steelpants' && secrets.SPONGEBOT_PRIVATE_KEY
+            || inputs.bot == 'squidbot-tentadroids' && secrets.SQUIDBOT_PRIVATE_KEY
             || inputs.bot == 'sandi-cheeks' && secrets.SANDI_PRIVATE_KEY
             || inputs.bot == 'robo-krabs' && secrets.KRABS_PRIVATE_KEY
-            || inputs.bot == 'pat-tron-wildcard' && secrets.PATTRON_WILDCARD_PRIVATE_KEY || '' }}
+            || inputs.bot == 'pat-tron-wildcard' && secrets.PATTRON_PRIVATE_KEY
+            || inputs.bot == 'sheldon-j-planktron' && secrets.SHELDON_PRIVATE_KEY
+            || inputs.bot == 'karen-the-computer-wife' && secrets.KAREN_PRIVATE_KEY || '' }}
           owner: Treedome-Technologies
           repositories: ${{ inputs.repo }}
           permission-pull-requests: write
@@ -134,17 +140,21 @@ jobs:
           # Secrets are named statically: a computed name (secrets[...]) makes GitHub
           # pass every secret the repo can see to the runner.
           client-id: >-
-            ${{ inputs.bot == 'spongebot-steelpants' && vars.SPONGEBOT_STEELPANTS_CLIENT_ID
-            || inputs.bot == 'squidbot-tentadroids' && vars.SQUIDBOT_TENTADROIDS_CLIENT_ID
+            ${{ inputs.bot == 'spongebot-steelpants' && vars.SPONGEBOT_CLIENT_ID
+            || inputs.bot == 'squidbot-tentadroids' && vars.SQUIDBOT_CLIENT_ID
             || inputs.bot == 'sandi-cheeks' && vars.SANDI_CLIENT_ID
             || inputs.bot == 'robo-krabs' && vars.KRABS_CLIENT_ID
-            || inputs.bot == 'pat-tron-wildcard' && vars.PATTRON_WILDCARD_CLIENT_ID || '' }}
+            || inputs.bot == 'pat-tron-wildcard' && vars.PATTRON_CLIENT_ID
+            || inputs.bot == 'sheldon-j-planktron' && vars.SHELDON_CLIENT_ID
+            || inputs.bot == 'karen-the-computer-wife' && vars.KAREN_CLIENT_ID || '' }}
           private-key: >-
-            ${{ inputs.bot == 'spongebot-steelpants' && secrets.SPONGEBOT_STEELPANTS_PRIVATE_KEY
-            || inputs.bot == 'squidbot-tentadroids' && secrets.SQUIDBOT_TENTADROIDS_PRIVATE_KEY
+            ${{ inputs.bot == 'spongebot-steelpants' && secrets.SPONGEBOT_PRIVATE_KEY
+            || inputs.bot == 'squidbot-tentadroids' && secrets.SQUIDBOT_PRIVATE_KEY
             || inputs.bot == 'sandi-cheeks' && secrets.SANDI_PRIVATE_KEY
             || inputs.bot == 'robo-krabs' && secrets.KRABS_PRIVATE_KEY
-            || inputs.bot == 'pat-tron-wildcard' && secrets.PATTRON_WILDCARD_PRIVATE_KEY || '' }}
+            || inputs.bot == 'pat-tron-wildcard' && secrets.PATTRON_PRIVATE_KEY
+            || inputs.bot == 'sheldon-j-planktron' && secrets.SHELDON_PRIVATE_KEY
+            || inputs.bot == 'karen-the-computer-wife' && secrets.KAREN_PRIVATE_KEY || '' }}
           owner: Treedome-Technologies
           repositories: ${{ inputs.repo }}
           permission-issues: write
