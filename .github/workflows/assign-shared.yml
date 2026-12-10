@@ -1,0 +1,37 @@
+# Reusable workflow: assigns the owner to every new pull request and requests
+# the owner's review. Called from each repo's assign.yml on pull_request_target,
+# which runs from the base branch. Never check out pull request code or use
+# secrets; pull request values reach the shell only through env.
+# Skips Dependabot (dependabot.yml assigns, CODEOWNERS requests the review).
+name: assign
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  assign:
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    # Assignees are shared with issues; the caller must grant the same.
+    permissions:
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      AUTHOR: ${{ github.event.pull_request.user.login }}
+      OWNER_LOGIN: nathanzm
+    steps:
+      - name: Assign the owner and request the owner's review
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::unexpected pull request number"; exit 1; }
+          # Adds the owner next to anyone already assigned.
+          gh api -X POST "repos/$REPO/issues/$PR/assignees" -f "assignees[]=$OWNER_LOGIN" --silent
+          if [[ "$AUTHOR" != "$OWNER_LOGIN" ]]; then
+            gh api -X POST "repos/$REPO/pulls/$PR/requested_reviewers" -f "reviewers[]=$OWNER_LOGIN" --silent
+          fi
