@@ -3,7 +3,7 @@
 ## Overview
 **Bot actions:** the organization owner dispatches `bot.yml` with their gh login. It checks who ran it, validates the inputs, mints a token for the chosen bot limited to the target repo and the action's permissions, and calls one fixed GitHub REST endpoint.
 
-**Bot reports:** a repository's `ci` workflow runs a pull request's code without secrets. When it finishes, the repository's small caller workflow (`on: workflow_run`) runs from the default branch, so pull requests can't change it. It calls `bot-reports-shared.yml` here, which reads the run's results through the GitHub API, writes the reports, mints a short-lived token for each bot and posts or updates one comment per bot.
+**Bot reports:** a repository's `ci` workflow runs a pull request's code without secrets. When it finishes, the repository's small caller workflow (`on: workflow_run`) runs from the default branch, so pull requests can't change it. It calls `bot-reports-shared.yml` here, which reads the run's results, CodeQL's check run and the dependency diff through the GitHub API, writes the reports, mints a short-lived token for each bot and posts or updates one comment per bot.
 
 ## Components
 | Component | Responsibility |
@@ -18,18 +18,20 @@
 ## Data flow
 1. `ci` finishes on a pull request; GitHub starts the caller from the default branch.
 2. The shared workflow finds the open pull request by the run's head commit, then reads the run's jobs and the pull request's files with the read-only `GITHUB_TOKEN`.
-3. jq writes the reports to files, cleaning every value that came from the pull request.
-4. A token is minted for each reporting bot, limited to the one repository.
-5. Each bot edits its earlier report comment, found by a hidden marker, or creates one.
+3. For Sheldon's report it waits up to 10 minutes for the `CodeQL` check run from GitHub's code scanning app, reads its annotations (the alerts the pull request adds), and reads the dependency diff between the pull request's base and head.
+4. jq writes the reports to files, cleaning every value that came from the pull request, and ends each with a fixed line in its bot's voice.
+5. A token is minted for each reporting bot, limited to the one repository.
+6. Each bot edits its earlier report comment, found by a hidden marker, or creates one.
 
 ## Trust boundaries and threat model
 | Boundary | Untrusted input | Threats | Mitigation |
 |---|---|---|---|
-| Who can dispatch bot actions | The triggering account | Someone else using the bots' identities | Only the owner has write access, plus an actor check before any token is minted (REQ-019) |
-| Bot-actions inputs | `repo`, `number`, `comment_id`, `title`, `head`, `base`, `body` | Script injection; acting outside the org | Inputs only through env (REQ-023); repo name and number checks (REQ-020); the owner is fixed; `gh api -f` sends literal strings |
-| Pull request → trusted workflow | Job names, file names, PR author | Script injection, stealing the bot keys | No checkout or execution of PR code (REQ-012); values only through env and files (REQ-013) |
-| Report → comment | The same values, posted publicly | Pinging people, phishing links, broken markup | Cleaning and length cap (REQ-014) |
-| Bot tokens | — | Misuse beyond a comment | One repository, minimal permissions, revoked at job end (REQ-015) |
+| Who can dispatch bot actions | The triggering account | Someone else using the bots' identities | Only the owner has write access, plus an actor check before any token is minted (REQ-024) |
+| Bot-actions inputs | `repo`, `number`, `comment_id`, `title`, `head`, `base`, `body` | Script injection; acting outside the org | Inputs only through env (REQ-028); repo name and number checks (REQ-025); the owner is fixed; `gh api -f` sends literal strings |
+| Pull request → trusted workflow | Job names, file names, PR author | Script injection, stealing the bot keys | No checkout or execution of PR code (REQ-017); values only through env and files (REQ-018) |
+| CodeQL check run | A job named `CodeQL` in the pull request's own workflow | A fake clean result | Only the check run from GitHub's code scanning app counts (REQ-004) |
+| Report → comment | The same values, alert messages and dependency names, posted publicly | Pinging people, phishing links, broken markup | Cleaning and length cap (REQ-019) |
+| Bot tokens | — | Misuse beyond a comment | One repository, minimal permissions, revoked at job end (REQ-020) |
 | Workflow changes | Pull requests to callers or to this repo | A workflow that leaks secrets | Callers run only from the default branch; every merge needs the owner's approval |
 
 ## Design decisions
@@ -47,3 +49,4 @@
 | `actions/create-github-app-token` | Mints the bot tokens | MIT |
 | `nathanzm/.github` standards workflow | Secret scan, vendor-file ban and language gates in CI | MIT |
 | `gh`, `jq` (on GitHub's runner image) | API calls and report text | MIT |
+| GitHub code scanning (CodeQL default setup) and dependency graph | Sheldon's alerts and vulnerable dependencies | GitHub service, free on public repos |
