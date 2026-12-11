@@ -13,7 +13,10 @@
 # Reports (one comment per bot per pull request, updated on every CI run):
 #   - SpongeBot: welcome checklist for first-time contributors;
 #   - SquidBot: the CI quality gate (each check passed or failed);
-#   - K.R.A.B.S.: runner time used and dependency files changed.
+#   - K.R.A.B.S.: runner time used and dependency files changed;
+#   - Sheldon J. Planktron: new CodeQL alerts, vulnerable dependencies added,
+#     and the secret scan's result.
+# Each report ends with a line in its bot's voice, picked from REPORT_LINES.
 name: bot-reports
 
 on:
@@ -29,14 +32,18 @@ jobs:
       contains(fromJSON('["success", "failure", "timed_out"]'), github.event.workflow_run.conclusion)
       && github.event.workflow_run.actor.login != 'dependabot[bot]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    # Sheldon waits up to 10 minutes for CodeQL, which runs beside ci.
+    timeout-minutes: 15
     # One report run per commit at a time, so two finishing CI runs can't both create comments.
     concurrency:
       group: bot-reports-${{ github.repository }}-${{ github.event.workflow_run.head_sha }}
       cancel-in-progress: false
     # GITHUB_TOKEN only reads; the bots' own tokens post. The caller must grant the same.
+    # checks: CodeQL's check run; contents: the dependency diff.
     permissions:
       actions: read
+      checks: read
+      contents: read
       pull-requests: read
     env:
       GH_TOKEN: ${{ github.token }}
@@ -44,6 +51,61 @@ jobs:
       OWNER: ${{ github.repository_owner }}
       RUN_ID: ${{ github.event.workflow_run.id }}
       HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      # jq's clean: untrusted text as plain inline text. Drops characters that
+      # could start a mention, link, HTML, code span or table cell, breaks
+      # URLs so they don't autolink, and caps length.
+      JQ_CLEAN: >-
+        def clean: tostring | gsub("[`|<>@\\[\\]\\r\\n]"; " ") | gsub("://"; ": //") | .[0:100];
+      # jq's closing(bot; mood): one line from REPORT_LINES, picked by the run ID.
+      JQ_CLOSING: >-
+        def closing($bot; $mood): $lines[$bot][$mood] as $l | "*\($l[$seed % ($l | length)])*";
+      # Each report's closing line, in its bot's voice. Fixed text: nothing here
+      # comes from the pull request.
+      REPORT_LINES: |
+        {
+          "squidbot": {
+            "pass": [
+              "Everything passed. I suppose that is acceptable.",
+              "All green. Don't let it go to your head.",
+              "No failures. I'll have to find something else to complain about.",
+              "It works. Try not to look so surprised."
+            ],
+            "fail": [
+              "Fix them, please, before I lose what is left of my patience.",
+              "Red again. Somewhere, a clarinet weeps.",
+              "I'd say I'm disappointed, but that would imply I expected better.",
+              "A failing build right before 5:00 PM. My favorite."
+            ]
+          },
+          "krabs": {
+            "none": [
+              "No new dependencies. Me wallet thanks ye.",
+              "Not a penny spent on new baggage. That's me crew!",
+              "Lean and cheap, just the way I like it.",
+              "Nothing new to pay for. Music to me ears."
+            ],
+            "deps": [
+              "Every dependency costs us in upkeep and risk, so it had better earn its keep.",
+              "New dependencies? And who's paying for these?",
+              "Each one of these is money walking out the door.",
+              "I've got me eye on every one of these."
+            ]
+          },
+          "sheldon": {
+            "clean": [
+              "Curses! Foiled again.",
+              "No way in this time. I'll be back.",
+              "Locked up tighter than the Krusty Krab. For now.",
+              "Nothing worth stealing here. Disgusting."
+            ],
+            "findings": [
+              "Ha! I knew there was a way in.",
+              "A crack in the defenses! Patch it before someone eviler finds it.",
+              "The formula is within reach! I mean... please fix this.",
+              "Even I'm impressed by these holes."
+            ]
+          }
+        }
     steps:
       - name: Find the pull request and gather CI data
         id: gather
@@ -60,7 +122,8 @@ jobs:
             echo "No open pull request for this run; nothing to report."
             exit 0
           fi
-          gh api "repos/$REPO/pulls/$pr" --jq .author_association > "$DATA/association"
+          gh api "repos/$REPO/pulls/$pr" > "$DATA/pr.json"
+          jq -r .author_association "$DATA/pr.json" > "$DATA/association"
           gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
             --jq '.jobs[] | {name, conclusion, started_at, completed_at}' | jq -s . > "$DATA/jobs.json"
           if [[ "$(jq length "$DATA/jobs.json")" == 0 ]]; then
@@ -79,12 +142,8 @@ jobs:
         run: |
           set -euo pipefail
           DATA="$RUNNER_TEMP/bot-reports"
-          # clean: untrusted text as plain inline text. Drops characters that
-          # could start a mention, link, HTML, code span or table cell, breaks
-          # URLs so they don't autolink, and caps length.
-          clean='def clean: tostring | gsub("[`|<>@\\[\\]\\r\\n]"; " ") | gsub("://"; ": //") | .[0:100];'
 
-          jq -r --arg url "$RUN_URL" "$clean"'
+          jq -r --arg url "$RUN_URL" --argjson lines "$REPORT_LINES" --argjson seed "$RUN_ID" "$JQ_CLEAN$JQ_CLOSING"'
             def icon: if . == "success" then "✅" elif . == "skipped" then "⏭️" else "❌" end;
             ([.[] | select(.conclusion != "success" and .conclusion != "skipped")] | length) as $failed
             | "<!-- treedome-report:squidbot -->",
@@ -92,24 +151,26 @@ jobs:
               "| Check | Result |", "|---|---|",
               (.[] | "| \(.name | clean) | \(.conclusion | icon) \(.conclusion // "none" | clean) |"),
               "",
-              (if $failed == 0 then "*Everything passed. I suppose that is acceptable.*"
-               else "*\($failed) check(s) failed. Fix them, please, before I lose what is left of my patience.*" end),
-              "", "[CI run](\($url)) · Automated report, no AI involved."
+              (if $failed == 0 then "Everything passed." else "\($failed) check(s) failed." end),
+              "", closing("squidbot"; if $failed == 0 then "pass" else "fail" end),
+              "", "[CI run](\($url))"
           ' "$DATA/jobs.json" > "$DATA/squidbot.md"
 
           deps_re='(^|/)(requirements[^/]*\.txt|pyproject\.toml|setup\.(py|cfg)|Pipfile(\.lock)?|poetry\.lock|uv\.lock|package(-lock)?\.json|yarn\.lock|pnpm-lock\.yaml|go\.(mod|sum)|Cargo\.(toml|lock)|Gemfile(\.lock)?|composer\.(json|lock))$'
           grep -E "$deps_re" "$DATA/files.txt" | jq -R . | jq -s . > "$DATA/deps.json" || echo '[]' > "$DATA/deps.json"
-          jq -r --arg url "$RUN_URL" --slurpfile deps "$DATA/deps.json" "$clean"'
+          jq -r --arg url "$RUN_URL" --slurpfile deps "$DATA/deps.json" \
+            --argjson lines "$REPORT_LINES" --argjson seed "$RUN_ID" "$JQ_CLEAN$JQ_CLOSING"'
             def secs: (.completed_at | fromdateiso8601) - (.started_at | fromdateiso8601);
             [.[] | select(.started_at and .completed_at) | ((secs + 59) / 60 | floor)] as $mins
             | ($deps[0]) as $d
             | "<!-- treedome-report:krabs -->",
               "### 💰 K.R.A.B.S.: cost report", "",
               "- **Runner time:** \($mins | add // 0) min across \($mins | length) job(s), rounded up per job the way GitHub bills private repos. Public repos run free, but I counted every minute anyway.",
-              (if ($d | length) == 0 then "- **Dependency files changed:** none. Me wallet thanks ye."
-               else "- **Dependency files changed:** \($d | length). Every new dependency costs us in upkeep and risk, so it had better earn its keep:",
+              (if ($d | length) == 0 then "- **Dependency files changed:** none."
+               else "- **Dependency files changed:** \($d | length):",
                     ($d[0:20][] | "  - \(clean)") end),
-              "", "[CI run](\($url)) · Automated report, no AI involved."
+              "", closing("krabs"; if ($d | length) == 0 then "none" else "deps" end),
+              "", "[CI run](\($url))"
           ' "$DATA/jobs.json" > "$DATA/krabs.md"
 
           {
@@ -125,13 +186,70 @@ jobs:
             echo "The bots here, me included, are AI agents run by the organization owner ([meet the team]($ORG_URL)). Our automatic reports are scripted, and a human maintainer reviews and merges every change."
           } > "$DATA/spongebot.md"
 
+      - name: Write Sheldon's security report
+        if: steps.gather.outputs.pr != ''
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          DATA="$RUNNER_TEMP/bot-reports"
+          base=$(jq -r .base.sha "$DATA/pr.json")
+          [[ "$base" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected base SHA"; exit 1; }
+
+          # CodeQL runs beside ci. Its check run lists only the alerts this pull
+          # request adds, one annotation each. Wait for it to finish.
+          echo '{}' > "$DATA/codeql.json"
+          for _ in $(seq 40); do
+            gh api "repos/$REPO/commits/$HEAD_SHA/check-runs?check_name=CodeQL" \
+              --jq '[.check_runs[] | select(.app.slug == "github-advanced-security" and .status == "completed")][0] // {}' > "$DATA/codeql.json"
+            [[ "$(jq 'has("id")' "$DATA/codeql.json")" == true ]] && break
+            sleep 15
+          done
+          check_id=$(jq -r '.id // empty' "$DATA/codeql.json")
+          if [[ -n "$check_id" ]]; then
+            gh api --paginate "repos/$REPO/check-runs/$check_id/annotations?per_page=100" --jq '.[]' \
+              | jq -s . > "$DATA/alerts.json"
+          else
+            echo '[]' > "$DATA/alerts.json"
+          fi
+
+          gh api "repos/$REPO/dependency-graph/compare/$base...$HEAD_SHA" \
+            --jq '[.[] | select(.change_type == "added" and (.vulnerabilities | length) > 0)]' > "$DATA/vulns.json" \
+            || echo null > "$DATA/vulns.json"
+
+          jq -r --arg url "$RUN_URL" --slurpfile codeql "$DATA/codeql.json" \
+            --slurpfile alerts "$DATA/alerts.json" --slurpfile vulns "$DATA/vulns.json" \
+            --argjson lines "$REPORT_LINES" --argjson seed "$RUN_ID" "$JQ_CLEAN$JQ_CLOSING"'
+            ($codeql[0]) as $c | ($alerts[0]) as $a | ($vulns[0]) as $v
+            | [.[] | select(.name | test("(^|/ )secrets$"))][0] as $s
+            | ($s != null and $s.conclusion != "success") as $leak
+            | "<!-- treedome-report:sheldon -->",
+              "### 🦠 Sheldon J. Planktron: security report", "",
+              (if ($c | has("id")) | not then "- **New CodeQL alerts:** CodeQL had not finished for this commit after 10 minutes."
+               elif ($a | length) == 0 then "- **New CodeQL alerts:** none."
+               else "- **New CodeQL alerts:** \($a | length):",
+                    ($a[0:20][] | "  - \(.title // "alert" | clean) at \(.path | clean):\(.start_line | clean): \(.message | clean)") end),
+              (if $v == null then "- **Vulnerable dependencies added:** the dependency diff could not be read."
+               elif ($v | length) == 0 then "- **Vulnerable dependencies added:** none."
+               else "- **Vulnerable dependencies added:** \($v | length):",
+                    ($v[0:20][] | . as $d | .vulnerabilities[0:5][]
+                      | "  - \($d.name | clean) \($d.version | clean): \(.severity | clean)"
+                        + (if (.advisory_ghsa_id | tostring | test("^GHSA(-[a-z0-9]{4}){3}$"))
+                           then ", [\(.advisory_ghsa_id)](https://github.com/advisories/\(.advisory_ghsa_id))" else "" end)) end),
+              (if $s == null then "- **Secret scan:** not part of this CI run."
+               elif $leak | not then "- **Secret scan:** clean."
+               else "- **Secret scan:** ❌ \($s.conclusion // "none" | clean). Something that looks like a secret is in the history; the CI log shows it redacted." end),
+              "", closing("sheldon"; if ($a | length) > 0 or ($v // [] | length) > 0 or $leak then "findings" else "clean" end),
+              "", "[CI run](\($url))"
+          ' "$DATA/jobs.json" > "$DATA/sheldon.md"
+
       - name: Mint SquidBot's token
         id: squidbot
         if: steps.gather.outputs.pr != ''
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.SQUIDBOT_TENTADROIDS_CLIENT_ID }}
-          private-key: ${{ secrets.SQUIDBOT_TENTADROIDS_PRIVATE_KEY }}
+          client-id: ${{ vars.SQUIDBOT_CLIENT_ID }}
+          private-key: ${{ secrets.SQUIDBOT_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-pull-requests: write
@@ -149,13 +267,25 @@ jobs:
           permission-pull-requests: write
           permission-contents: read
 
+      - name: Mint Sheldon's token
+        id: sheldon
+        if: steps.gather.outputs.pr != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SHELDON_CLIENT_ID }}
+          private-key: ${{ secrets.SHELDON_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-pull-requests: write
+          permission-contents: read
+
       - name: Mint SpongeBot's token
         id: spongebot
         if: steps.gather.outputs.first_time == 'true'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.SPONGEBOT_STEELPANTS_CLIENT_ID }}
-          private-key: ${{ secrets.SPONGEBOT_STEELPANTS_PRIVATE_KEY }}
+          client-id: ${{ vars.SPONGEBOT_CLIENT_ID }}
+          private-key: ${{ secrets.SPONGEBOT_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-pull-requests: write
@@ -167,6 +297,7 @@ jobs:
           PR: ${{ steps.gather.outputs.pr }}
           SQUIDBOT_TOKEN: ${{ steps.squidbot.outputs.token }}
           KRABS_TOKEN: ${{ steps.krabs.outputs.token }}
+          SHELDON_TOKEN: ${{ steps.sheldon.outputs.token }}
           SPONGEBOT_TOKEN: ${{ steps.spongebot.outputs.token }}
         run: |
           set -euo pipefail
@@ -187,6 +318,7 @@ jobs:
           }
           upsert "$SQUIDBOT_TOKEN" "squidbot-tentadroids[bot]" squidbot
           upsert "$KRABS_TOKEN" "robo-krabs[bot]" krabs
+          upsert "$SHELDON_TOKEN" "sheldon-j-planktron[bot]" sheldon
           if [[ -n "$SPONGEBOT_TOKEN" ]]; then
             upsert "$SPONGEBOT_TOKEN" "spongebot-steelpants[bot]" spongebot
           fi
