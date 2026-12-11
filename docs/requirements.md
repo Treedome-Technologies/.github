@@ -37,7 +37,7 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | ID | Requirement | Notes |
 |---|---|---|
 | REQ-015 | A bot-actions run SHALL create the requested pull request, review, comment, reply or issue under the chosen bot's name. | |
-| REQ-016 | A bot-actions run's summary SHALL show the URL of what it created. | |
+| REQ-016 | A bot-actions run SHALL show, in its job summary, the URL of the pull request, review, comment, reply or issue it posted. | |
 
 ## 3. Non-functional requirements
 Every subsection below is always present. One with nothing to require says "None." and why.
