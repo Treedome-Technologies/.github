@@ -23,13 +23,13 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | REQ-005 | Sheldon's report SHALL wait up to 10 minutes for that check run to finish, and SHALL say so when it hasn't. | CodeQL runs beside `ci` |
 | REQ-006 | Sheldon's report SHALL list each dependency the pull request adds that has a known vulnerability, with its severity and advisory. | GitHub's dependency diff |
 | REQ-007 | Sheldon's report SHALL show the result of the CI run's secret scan job. | |
-| REQ-008 | SquidBot's, K.R.A.B.S.'s and Sheldon's reports SHALL each end with a line in that bot's voice, picked by the run ID from a fixed list for the report's outcome. | Fixed text only, nothing from the pull request |
+| REQ-008 | SquidBot's, K.R.A.B.S.'s and Sheldon's reports SHOULD each end with a line in that bot's voice, picked by the run ID from a fixed list for the report's outcome. | Fixed text only, nothing from the pull request |
 | REQ-009 | SpongeBot SHALL post a welcome checklist when the pull request's author is a first-time contributor. | |
 | REQ-010 | SpongeBot SHALL NOT post a welcome for any other author. | |
 | REQ-011 | Each bot SHALL keep one report comment per pull request and update it on later runs instead of adding another. | |
 | REQ-012 | The workflow SHALL report only on runs that finished with success, failure or a timeout. | Cancelled and waiting runs have no results |
 | REQ-013 | The workflow SHALL skip runs triggered by Dependabot. | Its runs get no Actions secrets |
-| REQ-014 | The workflow SHALL post nothing when no open pull request matches the run's commit. | |
+| REQ-014 | The workflow SHALL NOT post anything when no open pull request matches the run's commit. | |
 
 ### 2.2 Bot actions
 *As the organization owner, I want a bot to act on a repo under its own name, so its work is credited to it.*
