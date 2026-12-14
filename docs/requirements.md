@@ -24,20 +24,22 @@ Each row holds one requirement with one keyword, so it can be tested on its own.
 | REQ-006 | Sheldon's report SHALL list each dependency the pull request adds that has a known vulnerability, with its severity and advisory. | GitHub's dependency diff |
 | REQ-007 | Sheldon's report SHALL show the result of the CI run's secret scan job. | |
 | REQ-008 | After a pull request's `ci` run finishes, Karen The Computer Wife SHALL post a report listing the workflow and CI configuration files the pull request changes. | Files under `.github/workflows/` or `.github/actions/`, Dependabot's config, and any `action.yml` |
-| REQ-009 | SquidBot's, K.R.A.B.S.'s, Sheldon's and Karen's reports SHOULD each end with a line in that bot's voice, picked by the run ID from a fixed list for the report's outcome. | Fixed text only, nothing from the pull request |
-| REQ-010 | SpongeBot SHALL post a welcome checklist only when the pull request's author is a first-time contributor. | |
-| REQ-011 | Each bot SHALL keep one report comment per pull request and update it on later runs instead of adding another. | |
-| REQ-012 | The workflow SHALL report only on runs that finished with success, failure or a timeout. | Cancelled and waiting runs have no results |
-| REQ-013 | The workflow SHALL skip runs triggered by Dependabot. | Its runs get no Actions secrets |
-| REQ-014 | The workflow SHALL NOT post anything when no open pull request matches the run's commit. | |
+| REQ-009 | When a pull request's `ci` run has a fuzz job, Pat-Tron Wildcard SHALL post a report with each fuzz job's result. | A job whose name, or its last part after `/ `, is `fuzz` or starts with `fuzz-`, `fuzz_`, `fuzz ` or `fuzzing` |
+| REQ-010 | Pat-Tron SHALL NOT post a report when the run has no fuzz job. | Most repos don't fuzz, so an empty report would be noise |
+| REQ-011 | SquidBot's, K.R.A.B.S.'s, Sheldon's, Karen's and Pat-Tron's reports SHOULD each end with a line in that bot's voice, picked by the run ID from a fixed list for the report's outcome. | Fixed text only, nothing from the pull request |
+| REQ-012 | SpongeBot SHALL post a welcome checklist only when the pull request's author is a first-time contributor. | |
+| REQ-013 | Each bot SHALL keep one report comment per pull request and update it on later runs instead of adding another. | |
+| REQ-014 | The workflow SHALL report only on runs that finished with success, failure or a timeout. | Cancelled and waiting runs have no results |
+| REQ-015 | The workflow SHALL skip runs triggered by Dependabot. | Its runs get no Actions secrets |
+| REQ-016 | The workflow SHALL NOT post anything when no open pull request matches the run's commit. | |
 
 ### 2.2 Owner-run bot actions
 *As the organization owner, I want a bot to act on a repo under its own name, so its work is credited to it.*
 
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-015 | A bot-actions run SHALL create the requested pull request, review, comment, reply or issue under the chosen bot's name. | |
-| REQ-016 | A bot-actions run SHALL show, in its job summary, the URL of the pull request, review, comment, reply or issue it posted. | |
+| REQ-017 | A bot-actions run SHALL create the requested pull request, review, comment, reply or issue under the chosen bot's name. | |
+| REQ-018 | A bot-actions run SHALL show, in its job summary, the URL of the pull request, review, comment, reply or issue it posted. | |
 
 ## 3. Non-functional requirements
 Every subsection below is always present. One with nothing to require says "None." and why.
@@ -45,17 +47,17 @@ Every subsection below is always present. One with nothing to require says "None
 ### 3.1 Security
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-017 | The reports workflow SHALL NOT check out or run pull request code. | |
-| REQ-018 | Text from a pull request, its CI run or bot-actions inputs SHALL reach shell steps only through environment variables or files, never through expression interpolation. | Script injection |
-| REQ-019 | Posted text from the pull request or its CI run SHALL have mention, link, HTML, code-span and table characters removed, URLs made unclickable, and its length capped. | `://` becomes `: //`, so a hostile name can't post a working link |
-| REQ-020 | Every bot token SHALL be limited to one repository and to the permissions its report or action needs. | The apps are installed on all repositories; each token is narrowed when it's minted |
-| REQ-021 | The reports workflow's own `GITHUB_TOKEN` SHALL have read-only access to Actions, checks, contents and pull requests only. | Actions: the run's jobs; pull requests: the changed files; checks: CodeQL's check run; contents: the dependency diff |
-| REQ-022 | The workflows SHALL NOT run AI or use any AI credential. | |
-| REQ-023 | Third-party actions SHALL be pinned to a full commit SHA. | The organization's SHA-pinning policy enforces it too |
-| REQ-024 | A bot-actions run SHALL fail before minting any token unless both its actor and its triggering actor are the organization owner. | Applies to owner-run bot actions; automatic reports never run them |
-| REQ-025 | A bot-actions run SHALL fail before minting any token if the target repo name is malformed, or if the inputs its action needs are missing or not numeric where a number is required. | |
-| REQ-026 | Bot-actions reviews SHALL always use the COMMENT event. | No approvals or change requests |
-| REQ-027 | Workflows SHALL reference secrets by fixed names, never by computed names. | A computed name passes every secret to the runner |
+| REQ-019 | The reports workflow SHALL NOT check out or run pull request code. | |
+| REQ-020 | Text from a pull request, its CI run or bot-actions inputs SHALL reach shell steps only through environment variables or files, never through expression interpolation. | Script injection |
+| REQ-021 | Posted text from the pull request or its CI run SHALL have mention, link, HTML, code-span and table characters removed, URLs made unclickable, and its length capped. | `://` becomes `: //`, so a hostile name can't post a working link |
+| REQ-022 | Every bot token SHALL be limited to one repository and to the permissions its report or action needs. | The apps are installed on all repositories; each token is narrowed when it's minted |
+| REQ-023 | The reports workflow's own `GITHUB_TOKEN` SHALL have read-only access to Actions, checks, contents and pull requests only. | Actions: the run's jobs; pull requests: the changed files; checks: CodeQL's check run; contents: the dependency diff |
+| REQ-024 | The workflows SHALL NOT run AI or use any AI credential. | |
+| REQ-025 | Third-party actions SHALL be pinned to a full commit SHA. | The organization's SHA-pinning policy enforces it too |
+| REQ-026 | A bot-actions run SHALL fail before minting any token unless both its actor and its triggering actor are the organization owner. | Applies to owner-run bot actions; automatic reports never run them |
+| REQ-027 | A bot-actions run SHALL fail before minting any token if the target repo name is malformed, or if the inputs its action needs are missing or not numeric where a number is required. | |
+| REQ-028 | Bot-actions reviews SHALL always use the COMMENT event. | No approvals or change requests |
+| REQ-029 | Workflows SHALL reference secrets by fixed names, never by computed names. | A computed name passes every secret to the runner |
 
 ### 3.2 Privacy
 None. Reports restate public CI data and file names; nothing is stored or sent elsewhere.
@@ -66,19 +68,19 @@ None. Steps log only which reports they posted, and GitHub masks secrets in logs
 ### 3.4 Reliability
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-028 | A failed report SHALL NOT change the result of the repository's `ci` run. | Reports run as a separate workflow |
+| REQ-030 | A failed report SHALL NOT change the result of the repository's `ci` run. | Reports run as a separate workflow |
 
 ### 3.5 Performance
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-029 | A report run SHALL time out after 15 minutes. | Up to 10 of them waiting for CodeQL |
+| REQ-031 | A report run SHALL time out after 15 minutes. | Up to 10 of them waiting for CodeQL |
 
 ### 3.6 Compatibility
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-030 | The shared reports workflow SHALL keep its path, `.github/workflows/bot-reports-shared.yml`, stable. | Callers reference it at `@main` |
+| REQ-032 | The shared reports workflow SHALL keep its path, `.github/workflows/bot-reports-shared.yml`, stable. | Callers reference it at `@main` |
 
 ### 3.7 Operations
 | ID | Requirement | Notes |
 |---|---|---|
-| REQ-031 | A repository SHALL be able to turn reports on by adding one caller file, with no other setup. | Org secrets reach all repos |
+| REQ-033 | A repository SHALL be able to turn reports on by adding one caller file, with no other setup. | Org secrets reach all repos |

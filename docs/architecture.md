@@ -26,12 +26,13 @@
 ## Trust boundaries and threat model
 | Boundary | Untrusted input | Threats | Mitigation |
 |---|---|---|---|
-| Who can dispatch bot actions | The triggering account | Someone else using the bots' identities | Only the owner has write access, plus an actor check before any token is minted (REQ-024) |
-| Bot-actions inputs | `repo`, `number`, `comment_id`, `title`, `head`, `base`, `body` | Script injection; acting outside the org | Inputs only through env (REQ-018); repo name and number checks (REQ-025); the owner is fixed; `gh api -f` sends literal strings |
-| Pull request → trusted workflow | Job names, file names, PR author | Script injection, stealing the bot keys | No checkout or execution of PR code (REQ-017); values only through env and files (REQ-018) |
+| Who can dispatch bot actions | The triggering account | Someone else using the bots' identities | Only the owner has write access, plus an actor check before any token is minted (REQ-026) |
+| Bot-actions inputs | `repo`, `number`, `comment_id`, `title`, `head`, `base`, `body` | Script injection; acting outside the org | Inputs only through env (REQ-020); repo name and number checks (REQ-027); the owner is fixed; `gh api -f` sends literal strings |
+| Pull request → trusted workflow | Job names, file names, PR author | Script injection, stealing the bot keys | No checkout or execution of PR code (REQ-019); values only through env and files (REQ-020) |
 | CodeQL check run | A job named `CodeQL` in the pull request's own workflow | A fake clean result | Only the check run from GitHub's code scanning app counts (REQ-004) |
-| Report → comment | The same values, alert messages and dependency names, posted publicly | Pinging people, phishing links, broken markup | Cleaning and length cap (REQ-019) |
-| Bot tokens | — | Misuse beyond a comment | One repository, minimal permissions, revoked at job end (REQ-020) |
+| Fuzz job | A job named `fuzz` in the pull request's own workflow | A fake clean fuzz result | The report only restates the run; Karen flags every workflow change for review (REQ-008) |
+| Report → comment | The same values, alert messages and dependency names, posted publicly | Pinging people, phishing links, broken markup | Cleaning and length cap (REQ-021) |
+| Bot tokens | — | Misuse beyond a comment | One repository, minimal permissions, revoked at job end (REQ-022) |
 | Workflow changes | Pull requests to callers or to this repo | A workflow that leaks secrets | Callers run only from the default branch; every merge needs the owner's approval |
 
 ## Design decisions
