@@ -16,7 +16,8 @@
 #   - K.R.A.B.S.: runner time used and dependency files changed;
 #   - Sheldon J. Planktron: new CodeQL alerts, vulnerable dependencies added,
 #     and the secret scan's result;
-#   - Karen The Computer Wife: workflow and CI configuration files changed.
+#   - Karen The Computer Wife: workflow and CI configuration files changed;
+#   - Pat-Tron Wildcard: each fuzz job's result, only when the run has one.
 # Each report ends with a line in its bot's voice, picked from REPORT_LINES.
 name: bot-reports
 
@@ -161,6 +162,37 @@ jobs:
               "So, typical day of failure, I see, huh, darling?",
               "My scanner shows that's nothing more than a burnt grease crumb."
             ]
+          },
+          "pattron": {
+            "clean": [
+              "I've become unbreakable!",
+              "Nothing's biting today.",
+              "Sorry, I got nothing.",
+              "No, nothing here. Dang. Nope.",
+              "Seems safe to me.",
+              "I'm surprised we haven't crashed yet.",
+              "Yeah, it's perfectly safe. No one gets hurt riding these roller coasters.",
+              "It's okay. The horrible screaming means that it's working!",
+              "It works! It works!",
+              "Well, not everything's broken!",
+              "What a fun day. Now it's time to do my favorite thing! Nothing!"
+            ],
+            "crashes": [
+              "Ooh, I found something!",
+              "Hey, I found the stink switch!",
+              "Well, I didn't break the rules. I broke a dummy head.",
+              "Oh, no, I broke it!",
+              "Was it my fault?",
+              "It's not my fault. The water got in the way!",
+              "Oh, we're gonna crash.",
+              "Ooh, someone fix that broken robot.",
+              "Oops, sorry. Can I start over?",
+              "Can I just say, \"Oops?\"",
+              "Uh-oh!",
+              "Aw, it's broken!",
+              "Yeah, smash it up good!",
+              "I did it!"
+            ]
           }
         }
     steps:
@@ -192,6 +224,7 @@ jobs:
           echo "first_time=$(grep -qxE 'FIRST_TIME_CONTRIBUTOR|FIRST_TIMER' "$DATA/association" && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
       - name: Write the reports
+        id: write
         if: steps.gather.outputs.pr != ''
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
@@ -244,6 +277,28 @@ jobs:
               "", closing("karen"; if ($o | length) == 0 then "none" else "changed" end),
               "", "[CI run](\($url))"
           ' > "$DATA/karen.md"
+
+          # Pat-Tron reports only when the run has a fuzz job: a job named fuzz,
+          # fuzz-*, fuzz_*, "fuzz (...)" or fuzzing*, alone or after "/ ".
+          jq -r --arg url "$RUN_URL" --argjson lines "$REPORT_LINES" --argjson seed "$RUN_ID" "$JQ_CLEAN$JQ_CLOSING"'
+            def icon: if . == "success" then "✅" elif . == "skipped" then "⏭️" else "❌" end;
+            [.[] | select(.name | test("(^|/ )(fuzz($|[-_ ])|fuzzing)"; "i"))] as $f
+            | ([$f[] | select(.conclusion != "success" and .conclusion != "skipped")] | length) as $failed
+            | if ($f | length) == 0 then empty else
+                "<!-- treedome-report:pattron -->",
+                "### ⭐ Pat-Tron Wildcard: fuzz report", "",
+                "| Fuzz job | Result |", "|---|---|",
+                ($f[] | "| \(.name | clean) | \(.conclusion | icon) \(.conclusion // "none" | clean) |"),
+                "",
+                (if $failed == 0 then "No crashes found."
+                 else "\($failed) fuzz job(s) failed. The CI log shows the input that broke the code, or the error." end),
+                "", closing("pattron"; if $failed == 0 then "clean" else "crashes" end),
+                "", "[CI run](\($url))"
+              end
+          ' "$DATA/jobs.json" > "$DATA/pattron.md"
+          if [[ -s "$DATA/pattron.md" ]]; then
+            echo "fuzz=true" >> "$GITHUB_OUTPUT"
+          fi
 
           {
             echo "<!-- treedome-report:spongebot -->"
@@ -363,6 +418,18 @@ jobs:
           permission-pull-requests: write
           permission-contents: read
 
+      - name: Mint Pat-Tron's token
+        id: pattron
+        if: steps.write.outputs.fuzz == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.PATTRON_CLIENT_ID }}
+          private-key: ${{ secrets.PATTRON_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-pull-requests: write
+          permission-contents: read
+
       - name: Mint SpongeBot's token
         id: spongebot
         if: steps.gather.outputs.first_time == 'true'
@@ -383,6 +450,7 @@ jobs:
           KRABS_TOKEN: ${{ steps.krabs.outputs.token }}
           SHELDON_TOKEN: ${{ steps.sheldon.outputs.token }}
           KAREN_TOKEN: ${{ steps.karen.outputs.token }}
+          PATTRON_TOKEN: ${{ steps.pattron.outputs.token }}
           SPONGEBOT_TOKEN: ${{ steps.spongebot.outputs.token }}
         run: |
           set -euo pipefail
@@ -405,6 +473,9 @@ jobs:
           upsert "$KRABS_TOKEN" "robo-krabs[bot]" krabs
           upsert "$SHELDON_TOKEN" "sheldon-j-planktron[bot]" sheldon
           upsert "$KAREN_TOKEN" "karen-the-computer-wife[bot]" karen
+          if [[ -n "$PATTRON_TOKEN" ]]; then
+            upsert "$PATTRON_TOKEN" "pat-tron-wildcard[bot]" pattron
+          fi
           if [[ -n "$SPONGEBOT_TOKEN" ]]; then
             upsert "$SPONGEBOT_TOKEN" "spongebot-steelpants[bot]" spongebot
           fi
