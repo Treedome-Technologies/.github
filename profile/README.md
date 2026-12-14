@@ -88,7 +88,7 @@ Watches cost, CI efficiency, dependency weight and customer value. Reports runne
 ### [Pat-Tron Wildcard](https://github.com/apps/pat-tron-wildcard)
 **Fuzz Tester**
 
-Writes fuzz and property-test harnesses that bombard the code with nonsensical inputs to find edge cases, then reports what breaks on the PR.
+Writes fuzz and property-test harnesses that bombard the code with nonsensical inputs to find edge cases, then reports what breaks on the PR whenever CI runs a fuzz job.
 
 </td>
 </tr>
