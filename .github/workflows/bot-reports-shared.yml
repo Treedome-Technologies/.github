@@ -15,7 +15,8 @@
 #   - SquidBot: the CI quality gate (each check passed or failed);
 #   - K.R.A.B.S.: runner time used and dependency files changed;
 #   - Sheldon J. Planktron: new CodeQL alerts, vulnerable dependencies added,
-#     and the secret scan's result.
+#     and the secret scan's result;
+#   - Karen The Computer Wife: workflow and CI configuration files changed.
 # Each report ends with a line in its bot's voice, picked from REPORT_LINES.
 name: bot-reports
 
@@ -136,6 +137,30 @@ jobs:
               "Victory, thy name is Plankton!",
               "Say cheese, secret formula."
             ]
+          },
+          "karen": {
+            "none": [
+              "I'm the fastest computer alive.",
+              "Way ahead of ya, Chief.",
+              "Plankton: 1% evil, 99% hot gas.",
+              "Oh, excellent job, genius. Ya really fixed the place up.",
+              "Oh, I'm sure it'll be a huge success!",
+              "Anyways, I had recorded the whole thing in my databanks.",
+              "Ooh, what could possibly go wrong?"
+            ],
+            "changed": [
+              "You're making a big mistake.",
+              "Uh-oh. My ones and zeroes look like 10, 10, 10, 10.",
+              "One time? Failed one time? How about 4,700,000 and- Error, er-er-error.",
+              "Maybe it's because you are always wrong.",
+              "Do I have to tell you how to do everything?",
+              "Intruder detected.",
+              "That was not in my calculations.",
+              "Let me guess, another failure?",
+              "I warn you against it.",
+              "So, typical day of failure, I see, huh, darling?",
+              "My scanner shows that's nothing more than a burnt grease crumb."
+            ]
           }
         }
     steps:
@@ -204,6 +229,21 @@ jobs:
               "", closing("krabs"; if ($d | length) == 0 then "none" else "deps" end),
               "", "[CI run](\($url))"
           ' "$DATA/jobs.json" > "$DATA/krabs.md"
+
+          ops_re='^\.github/(workflows|actions)/|^\.github/dependabot\.ya?ml$|(^|/)action\.ya?ml$'
+          grep -E "$ops_re" "$DATA/files.txt" | jq -R . | jq -s . > "$DATA/ops.json" || echo '[]' > "$DATA/ops.json"
+          jq -nr --arg url "$RUN_URL" --slurpfile ops "$DATA/ops.json" \
+            --argjson lines "$REPORT_LINES" --argjson seed "$RUN_ID" "$JQ_CLEAN$JQ_CLOSING"'
+            ($ops[0]) as $o
+            | "<!-- treedome-report:karen -->",
+              "### 🖥️ Karen The Computer Wife: operations report", "",
+              (if ($o | length) == 0 then "- **Workflow and CI files changed:** none."
+               else "- **Workflow and CI files changed:** \($o | length):",
+                    ($o[0:20][] | "  - \(clean)"),
+                    "", "These run with the tokens and secrets of this repository, so they get a careful review." end),
+              "", closing("karen"; if ($o | length) == 0 then "none" else "changed" end),
+              "", "[CI run](\($url))"
+          ' > "$DATA/karen.md"
 
           {
             echo "<!-- treedome-report:spongebot -->"
@@ -311,6 +351,18 @@ jobs:
           permission-pull-requests: write
           permission-contents: read
 
+      - name: Mint Karen's token
+        id: karen
+        if: steps.gather.outputs.pr != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.KAREN_CLIENT_ID }}
+          private-key: ${{ secrets.KAREN_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-pull-requests: write
+          permission-contents: read
+
       - name: Mint SpongeBot's token
         id: spongebot
         if: steps.gather.outputs.first_time == 'true'
@@ -330,6 +382,7 @@ jobs:
           SQUIDBOT_TOKEN: ${{ steps.squidbot.outputs.token }}
           KRABS_TOKEN: ${{ steps.krabs.outputs.token }}
           SHELDON_TOKEN: ${{ steps.sheldon.outputs.token }}
+          KAREN_TOKEN: ${{ steps.karen.outputs.token }}
           SPONGEBOT_TOKEN: ${{ steps.spongebot.outputs.token }}
         run: |
           set -euo pipefail
@@ -351,6 +404,7 @@ jobs:
           upsert "$SQUIDBOT_TOKEN" "squidbot-tentadroids[bot]" squidbot
           upsert "$KRABS_TOKEN" "robo-krabs[bot]" krabs
           upsert "$SHELDON_TOKEN" "sheldon-j-planktron[bot]" sheldon
+          upsert "$KAREN_TOKEN" "karen-the-computer-wife[bot]" karen
           if [[ -n "$SPONGEBOT_TOKEN" ]]; then
             upsert "$SPONGEBOT_TOKEN" "spongebot-steelpants[bot]" spongebot
           fi
