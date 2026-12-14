@@ -124,7 +124,7 @@ Thinks like an attacker. Reports new code-scanning alerts, vulnerable dependenci
 ### [Karen The Computer Wife](https://github.com/apps/karen-the-computer-wife)
 **Operations Engineer**
 
-Builds and maintains the CI/CD workflows, wires new kinds of tests into CI, and runs the infrastructure and deployments.
+Builds and maintains the CI/CD workflows, wires new kinds of tests into CI, and runs the infrastructure and deployments. Reports workflow and CI file changes on every PR.
 
 </td>
 </tr>
