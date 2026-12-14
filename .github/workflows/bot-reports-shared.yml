@@ -65,44 +65,76 @@ jobs:
         {
           "squidbot": {
             "pass": [
-              "Everything passed. I suppose that is acceptable.",
-              "All green. Don't let it go to your head.",
-              "No failures. I'll have to find something else to complain about.",
-              "It works. Try not to look so surprised."
+              "Looks okay. Sure is a fine-looking pizza.",
+              "I hate to admit it, but I suppose if you hadn't fixed my reed, the concert would have been a bust.",
+              "Another beautiful Sunday in Bikini Bottom. Nothing can ruin my good mood today!",
+              "Okay, that's enough.",
+              "Remind me again, is that good news or bad news?",
+              "Well, I guess it's safe to go in now.",
+              "Not bad.",
+              "Well, I guess that solves that problem.",
+              "That's usually how it works.",
+              "Ah, peace and quiet..."
             ],
             "fail": [
-              "Fix them, please, before I lose what is left of my patience.",
-              "Red again. Somewhere, a clarinet weeps.",
-              "I'd say I'm disappointed, but that would imply I expected better.",
-              "A failing build right before 5:00 PM. My favorite."
+              "Is it time already for you to ruin my day?",
+              "Well, now that you've completely ruined my day, once again, I'm going back to bed.",
+              "Okay, I've had enough.",
+              "Oh, another SpongeBob nightmare.",
+              "Another miserable day...",
+              "I don't get paid enough for this.",
+              "Please let this nightmare end.",
+              "Welcome to the House of Misery. May I take your order?",
+              "That's it! I've had enough!",
+              "Well, I guess I was wrong again. It can always get more humiliating."
             ]
           },
           "krabs": {
             "none": [
-              "No new dependencies. Me wallet thanks ye.",
-              "Not a penny spent on new baggage. That's me crew!",
-              "Lean and cheap, just the way I like it.",
-              "Nothing new to pay for. Music to me ears."
+              "I'm fine... as long as me money's okay.",
+              "Ah, it warms me wallet to see me employees coming in so early.",
+              "The money is always right!",
+              "I can think of ten good reasons to never let go of a dime.",
+              "Shiny dimes.",
+              "Well, it looks great, lad. And it didn't cost me a dime.",
+              "We didn't need any of those fancy expensive repairmen.",
+              "Well, it'll do. After all, it's free!",
+              "Hold on to me dime, boy-yo.",
+              "Free? That's me favorite assemblage of letters."
             ],
             "deps": [
-              "Every dependency costs us in upkeep and risk, so it had better earn its keep.",
-              "New dependencies? And who's paying for these?",
-              "Each one of these is money walking out the door.",
-              "I've got me eye on every one of these."
+              "What you're doin' is throwin' away me money! I told you to rent, only what is absolutely necessary.",
+              "What's all this useless junk?",
+              "How can I cheer up... when you're spending all me hard-earned cash?!",
+              "Your machine sounds delightful. But how much does it cost?",
+              "Buy, buy, buy! Spend, spend, spend! Is that all you can think about?!",
+              "That wasn't in the budget!",
+              "I got a bad feelin' in the pit of me wallet.",
+              "It's gonna cost a fortune to get this fixed. Thanks to you.",
+              "Nice? I don't waste my money on nice!"
             ]
           },
           "sheldon": {
             "clean": [
-              "Curses! Foiled again.",
-              "No way in this time. I'll be back.",
-              "Locked up tighter than the Krusty Krab. For now.",
-              "Nothing worth stealing here. Disgusting."
+              "Well, this stinks.",
+              "You can't do this to me. I went to college!",
+              "Curse you!",
+              "Why must you always ruin my plans?",
+              "I want a rematch!",
+              "Once again, so close and yet so far!",
+              "I can't believe I failed again!"
             ],
             "findings": [
-              "Ha! I knew there was a way in.",
-              "A crack in the defenses! Patch it before someone eviler finds it.",
-              "The formula is within reach! I mean... please fix this.",
-              "Even I'm impressed by these holes."
+              "That's it? That's your secret?! Are you kidding me?!",
+              "Secret formula, you are mine!",
+              "After all these years, the secret ingredients are finally here!",
+              "Ha, ha! I can't wait to see the look on Krabs' face!",
+              "I'm in. That was easy.",
+              "Don't broadcast my secret plans! They're secret!",
+              "Jackpot! And now to extract the secret recipe. Careful. Careful.",
+              "Now, there's nothing between me and the secret formula!",
+              "Victory, thy name is Plankton!",
+              "Say cheese, secret formula."
             ]
           }
         }
