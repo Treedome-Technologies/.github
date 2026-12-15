@@ -274,10 +274,10 @@ jobs:
                else "- **Workflow and CI files changed:** \($o | length):",
                     ($o[0:20][] | "  - \(clean)"),
                     (if any($o[]; test("^\\.github/dependabot\\.ya?ml$") | not)
-                     then "", "Workflows and actions run with this repository'"'"'s token and secrets, so they get a careful review."
+                     then "", "Workflows and actions run with this repository'"'"'s token and secrets: review them closely before merging."
                      else empty end),
                     (if any($o[]; test("^\\.github/dependabot\\.ya?ml$"))
-                     then "", "Dependabot'"'"'s settings decide which dependency updates reach this repository, so they get a careful review too."
+                     then "", "Dependabot'"'"'s settings decide which dependency updates reach this repository: review them closely before merging."
                      else empty end) end),
               "", closing("karen"; if ($o | length) == 0 then "none" else "changed" end),
               "", "[CI run](\($url))"
